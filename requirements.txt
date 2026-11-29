@@ -5,3 +5,4 @@ openpyxl
 scikit-learn
 anthropic
 python-dotenv
+numpy
