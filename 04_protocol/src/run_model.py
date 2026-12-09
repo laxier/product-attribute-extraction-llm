@@ -48,7 +48,7 @@ def load_items(args: argparse.Namespace) -> list[Record]:
              "gold": dict.fromkeys(ATTRS) | gold[key]} for key in ids]
 
 
-def load_model(args: argparse.Namespace, workspace: Path) -> tuple[Any, Any, Any, str | None]:
+def load_model(args: argparse.Namespace, workspace: Path, *, training: bool = False) -> tuple[Any, Any, Any, str | None]:
     import torch
     import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -75,14 +75,22 @@ def load_model(args: argparse.Namespace, workspace: Path) -> tuple[Any, Any, Any
 
     tokenizer_options = {"fix_mistral_regex": True} if args.model == "ministral3_8b" else {}
     tokenizer = AutoTokenizer.from_pretrained(name, **kwargs, **tokenizer_options)
+    adapter = getattr(args, "adapter", None)
+    dtype = torch.bfloat16 if training or adapter else torch.float16
     quantization = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                                      bnb_4bit_compute_dtype=torch.float16)
+                                      bnb_4bit_compute_dtype=dtype)
     model_options = dict(quantization_config=quantization, device_map="auto", **kwargs)
+    if adapter:
+        model_options["torch_dtype"] = dtype
     try:
         model = AutoModelForCausalLM.from_pretrained(name, **model_options)
     except ValueError:
         from transformers import AutoModelForImageTextToText
         model = AutoModelForImageTextToText.from_pretrained(name, **model_options)
+    if adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, str(adapter), is_trainable=False)
+        model.config.use_cache = True
     model.eval()
     return torch, tokenizer, model, revision or getattr(model.config, "_commit_hash", None)
 
@@ -121,6 +129,9 @@ def run(args: argparse.Namespace, items: list[Record], shots: list[Record]) -> N
     import numpy as np
 
     tag = f"{args.split}__{args.model}__{args.mode}__{args.format}"
+    adapter = getattr(args, "adapter", None)
+    if adapter:
+        tag += "__qlora"
     args.out_dir.mkdir(parents=True, exist_ok=True)
     path = args.out_dir / f"{tag}.jsonl"
     manifest_path = args.out_dir / f"{tag}.manifest.json"
@@ -154,6 +165,11 @@ def run(args: argparse.Namespace, items: list[Record], shots: list[Record]) -> N
                            "max_new_tokens": 200, "do_sample": False, "stop": "}"},
             "schema": SCHEMA_JSON if args.format == "schema" else None,
         }
+        if adapter:
+            configuration["generation"]["compute_dtype"] = "bfloat16"
+            configuration["adapter"] = str(adapter.resolve())
+            for filename in ("adapter_config.json", "adapter_model.safetensors"):
+                configuration[filename] = sha256((adapter / filename).read_bytes()).hexdigest()
         if manifest_path.exists():
             if json.loads(manifest_path.read_text(encoding="utf-8")) != configuration:
                 raise ValueError("Параметры прогона изменились. Укажите другой --out-dir")
@@ -204,7 +220,7 @@ def run(args: argparse.Namespace, items: list[Record], shots: list[Record]) -> N
     print(summary_path)
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--revision", help="Версия весов Hugging Face")
@@ -219,7 +235,10 @@ def main() -> None:
     parser.add_argument("--fewshot", type=Path, default=ROOT / "data/synthetic/fewshot.jsonl")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "data/results")
     parser.add_argument("--dry-run", action="store_true", help="Проверить входы без CUDA")
-    args = parser.parse_args()
+    parser.add_argument("--adapter", type=Path, help="Сохранённый адаптер QLoRA")
+    args = parser.parse_args(argv)
+    if args.adapter and args.mode != "zero-shot":
+        parser.error("Адаптер оценивается в режиме zero-shot")
     if args.limit is not None and args.limit < 1:
         parser.error("--limit должен быть положительным")
     items = load_items(args)
