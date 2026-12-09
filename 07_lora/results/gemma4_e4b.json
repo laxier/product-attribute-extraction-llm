@@ -1,0 +1,39 @@
+{
+  "model": "gemma4_e4b",
+  "training": {
+    "train_runtime": 985,
+    "examples": 1200,
+    "epochs": 2,
+    "learning_rate": 0.0002,
+    "trainable_parameters": 50499584,
+    "peak_memory_gb": 31.3,
+    "steps": 150,
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05
+  },
+  "real_val": {
+    "free": {
+      "n": 158,
+      "micro_f1": 0.967,
+      "false_on_null": 0.036,
+      "invalid_rate": 0.0,
+      "seconds_mean": 13.91,
+      "seconds_p95": 16.13,
+      "tokens_mean": 61.1,
+      "tokens_in_mean": 441.3,
+      "peak_allocated_gb": 9.9
+    },
+    "schema": {
+      "n": 158,
+      "micro_f1": 0.967,
+      "false_on_null": 0.036,
+      "invalid_rate": 0.0,
+      "seconds_mean": 13.91,
+      "seconds_p95": 16.11,
+      "tokens_mean": 61.1,
+      "tokens_in_mean": 441.3,
+      "peak_allocated_gb": 9.9
+    }
+  }
+}

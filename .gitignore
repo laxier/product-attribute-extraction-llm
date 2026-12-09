@@ -65,3 +65,4 @@ outputs/
 
 !/05_pilot/results/summary.csv
 !/06_main_run/results/gemma_real_val.csv
+!/07_lora/results/gemma4_e4b.json
