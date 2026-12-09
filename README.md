@@ -57,6 +57,10 @@
 
 ## Запуск
 
+- [Инференс базовых моделей](06_main_run/run_model.ipynb)
+- [Инференс GigaChat](06_main_run/run_model_gigachat.ipynb)
+- [Обучение и инференс адаптеров QLoRA](07_lora/train_qlora.ipynb)
+
 Python 3.10+:
 
 ```bash
