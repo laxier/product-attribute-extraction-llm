@@ -64,3 +64,4 @@ outputs/
 !/03_synthetic/results/manifest.json
 
 !/05_pilot/results/summary.csv
+!/06_main_run/results/gemma_real_val.csv
