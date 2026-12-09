@@ -65,7 +65,7 @@ def _fit(torch: Any, tokenizer: Any, model: Any, data_dir: Path, output_dir: Pat
         output_dir=str(output_dir), learning_rate=2e-4, num_train_epochs=2,
         per_device_train_batch_size=4, gradient_accumulation_steps=4, seed=0,
         warmup_ratio=0.05, optim="adamw_torch", weight_decay=0.01,
-        save_strategy="no", report_to="none", bf16=True,
+        logging_steps=1, save_strategy="no", report_to="none", bf16=True,
     )
     trainer = Trainer(
         model=model, args=args, train_dataset=examples,
@@ -73,9 +73,14 @@ def _fit(torch: Any, tokenizer: Any, model: Any, data_dir: Path, output_dir: Pat
     )
     torch.cuda.reset_peak_memory_stats()
     result = trainer.train()
+    peak_memory_gb = torch.cuda.max_memory_allocated() / 1e9
     trainer.save_model(str(output_dir))
     trainer.save_metrics("train", {
         **result.metrics, "examples": len(examples),
-        "peak_memory_gb": torch.cuda.max_memory_allocated() / 1e9,
+        "peak_memory_gb": peak_memory_gb,
+        "trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
+        "learning_rate": args.learning_rate, "epochs": args.num_train_epochs,
+        "steps": trainer.state.global_step,
     })
+    trainer.save_state()
     return output_dir
