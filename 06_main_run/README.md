@@ -43,6 +43,8 @@
 
 [Полная сводка 32 режимов](results/real_val_summary.csv) включает также нормализованный macro-F1, долю полностью верных карточек, среднее время и 95-й процентиль времени ответа в секундах, среднее число токенов. Пустое значение `tokens_in_mean` означает, что исходный запуск не сохранил длину входа для всех карточек.
 
+CSV по моделям: [Gemma 4 E4B](results/gemma_real_val.csv), [Phi-4-mini](results/phi4_real_val.csv), [Qwen3.5 9B](results/qwen35_real_val.csv), [Llama 3.1 8B](results/llama31_real_val.csv), [Ministral 3 8B](results/ministral3_real_val.csv), [GigaChat 3.1](results/gigachat31_real_val.csv), [T-lite 2.1](results/tlite21_real_val.csv), [YandexGPT-5 Lite](results/yandex5_lite_real_val.csv).
+
 ## Запуск
 
 [Общий ноутбук](run_model.ipynb) выполняет четыре базовых режима для выбранной модели. Для [GigaChat](run_model_gigachat.ipynb) используется отдельное ядро с `transformers==4.57.6`. Каждый запуск сохраняет ответы и сводку метрик в `data/results/`.

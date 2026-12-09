@@ -66,5 +66,11 @@ outputs/
 !/05_pilot/results/summary.csv
 !/06_main_run/results/gemma_real_val.csv
 !/06_main_run/results/phi4_real_val.csv
+!/06_main_run/results/qwen35_real_val.csv
+!/06_main_run/results/llama31_real_val.csv
+!/06_main_run/results/ministral3_real_val.csv
+!/06_main_run/results/gigachat31_real_val.csv
+!/06_main_run/results/tlite21_real_val.csv
+!/06_main_run/results/yandex5_lite_real_val.csv
 !/06_main_run/results/real_val_summary.csv
 !/07_lora/results/gemma4_e4b.json
