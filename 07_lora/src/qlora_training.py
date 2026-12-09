@@ -1,6 +1,10 @@
 """Общий запуск QLoRA для ноутбуков ВКР."""
 import json
+from argparse import Namespace
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from run_model import MODELS, load_model
 from typing import Any
 
 from prompts import ATTRS, make_prompt
@@ -30,32 +34,33 @@ def training_examples(data_dir: Path, tokenizer: Any) -> list[dict[str, list[int
 
 
 def train_qlora(model_id: str, data_dir: Path, output_dir: Path) -> Path:
-    import torch
+    from transformers import set_seed
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import (
-        AutoModelForImageTextToText, AutoTokenizer, BitsAndBytesConfig,
-        DataCollatorForSeq2Seq, Trainer, TrainingArguments, set_seed,
-    )
 
+    key = next((key for key, name in MODELS.items() if model_id in (key, name)), None)
+    if key is None:
+        raise ValueError(f"Неизвестная модель: {model_id}")
     if output_dir.exists() and any(output_dir.iterdir()):
         raise FileExistsError(f"Для нового запуска нужна пустая папка: {output_dir}")
-    if not torch.cuda.is_available():
-        raise RuntimeError("Для обучения нужна CUDA")
     set_seed(0)
-    tokenizer = AutoTokenizer.from_pretrained(model_id)
+    with TemporaryDirectory(prefix="vkr-train-") as directory:
+        torch, tokenizer, model, _ = load_model(
+            Namespace(model=key, revision=None), Path(directory), training=True
+        )
+        model = prepare_model_for_kbit_training(model)
+        model = get_peft_model(model, LoraConfig(
+            task_type="CAUSAL_LM", r=16, lora_alpha=32, lora_dropout=0.05, target_modules="all-linear"
+        ))
+        model.peft_config["default"].base_model_name_or_path = MODELS[key]
+        return _fit(torch, tokenizer, model, data_dir, output_dir)
+
+
+def _fit(torch: Any, tokenizer: Any, model: Any, data_dir: Path, output_dir: Path) -> Path:
+    from transformers import DataCollatorForSeq2Seq, Trainer, TrainingArguments
+
     tokenizer.pad_token = tokenizer.pad_token or tokenizer.eos_token
     tokenizer.padding_side = "right"
     examples = training_examples(data_dir, tokenizer)
-    quantization = BitsAndBytesConfig(
-        load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16
-    )
-    model = AutoModelForImageTextToText.from_pretrained(
-        model_id, device_map={"": torch.cuda.current_device()}, quantization_config=quantization
-    )
-    model = prepare_model_for_kbit_training(model)
-    model = get_peft_model(model, LoraConfig(
-        task_type="CAUSAL_LM", r=16, lora_alpha=32, lora_dropout=0.05, target_modules="all-linear"
-    ))
     args = TrainingArguments(
         output_dir=str(output_dir), learning_rate=2e-4, num_train_epochs=2,
         per_device_train_batch_size=4, gradient_accumulation_steps=4, seed=0,

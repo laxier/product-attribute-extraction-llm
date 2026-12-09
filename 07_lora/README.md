@@ -1,16 +1,5 @@
-# Обучение QLoRA
+# Обучение и оценка QLoRA
 
-Для Gemma 4 E4B используйте ядро с CUDA и поддержкой BF16, PyTorch, Transformers с поддержкой Gemma 4, Accelerate, PEFT и bitsandbytes. Из ноутбука, открытого в корне репозитория:
+[Ноутбук QLoRA](train_qlora.ipynb) обучает адаптер выбранной модели на синтетических наборах `train` и `train_names`, оценивает его в zero-shot на DNS `real_val` и рассчитывает парную разницу micro-F1 с выбранным базовым режимом. Для сравнения задайте его формат и число демонстраций в первой ячейке. При наличии адаптера ячейку обучения можно пропустить.
 
-```python
-import sys
-from pathlib import Path
-
-root = Path.cwd()
-sys.path[:0] = [str(root / "07_lora/src"), str(root / "04_protocol/src")]
-from train_gemma import train
-
-adapter = train(root / "data/synthetic", root / "adapters/gemma4_e4b")
-```
-
-Импорт загружает функции. Вызов `train` читает `train.jsonl` и `train_names.jsonl`, обучает адаптер и сохраняет его вместе с метриками в указанную папку. Для нового запуска укажите пустую папку. Языковая модель учится предсказывать JSON ответа, токены промпта исключены из функции потерь.
+Нужно ядро с CUDA, BF16, PEFT и [окружением выбранной модели](../04_protocol/README.md). Адаптеры сохраняются в `adapters/<модель>/`, ответы и сводки — в `data/results/`.
