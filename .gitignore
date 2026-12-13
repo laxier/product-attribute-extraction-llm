@@ -78,3 +78,4 @@ outputs/
 !/07_lora/results/qwen35_9b.json
 !/07_lora/results/llama31_8b.json
 !/07_lora/results/ministral3_8b.json
+!/07_lora/results/gigachat31_10b.json
