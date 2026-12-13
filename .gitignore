@@ -75,3 +75,4 @@ outputs/
 !/06_main_run/results/real_val_summary.csv
 !/07_lora/results/gemma4_e4b.json
 !/07_lora/results/phi4_mini.json
+!/07_lora/results/qwen35_9b.json
