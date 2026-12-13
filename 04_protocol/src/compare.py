@@ -9,7 +9,8 @@ import numpy as np
 from metrics import Record, counts, load_rows, score
 
 
-def paired_bootstrap(left: list[Record], right: list[Record]) -> dict[str, Any]:
+def paired_bootstrap(left: list[Record], right: list[Record], *,
+                     dns_base: bool = False) -> dict[str, Any]:
     if not left or not right:
         raise ValueError('Нужны непустые результаты')
     left = sorted(left, key=lambda r: r['id'])
@@ -21,6 +22,11 @@ def paired_bootstrap(left: list[Record], right: list[Record]) -> dict[str, Any]:
         raise ValueError('Эталоны сравниваемых запусков различаются')
     arrays = [np.asarray([np.sum(counts(row), axis=0) for row in rows])
               for rows in (left, right)]
+    if dns_base:
+        # В расчёте для таблиц 22–23 номера карточек считались строковыми
+        # метками групп: 0, 1, 10, 100, ..., 2. Сохраняем этот порядок.
+        order = sorted(range(len(left)), key=str)
+        arrays = [array[order] for array in arrays]
     rng = np.random.default_rng(0)
     differences = []
     for _ in range(4000):
@@ -44,13 +50,15 @@ def main() -> None:
     parser.add_argument('right', type=Path, nargs='?')
     parser.add_argument('--out', type=Path, required=True,
                         help='Путь локальной агрегированной сводки')
+    parser.add_argument('--dns-base', action='store_true',
+                        help='Порядок bootstrap исходного сравнения H1/H2 на DNS')
     args = parser.parse_args()
     left = load_rows(args.left)
     result = {'normalized': score(left), 'strict': score(left, False)}
     if args.right:
         right = load_rows(args.right)
         result['right_normalized'] = score(right)
-        result['comparison'] = paired_bootstrap(left, right)
+        result['comparison'] = paired_bootstrap(left, right, dns_base=args.dns_base)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2,
                                    allow_nan=False) + '\n', encoding='utf-8')

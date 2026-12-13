@@ -76,3 +76,20 @@ def test_duplicate_ids_are_not_counted_twice() -> None:
             pass
         else:
             raise AssertionError('Conflicting duplicate accepted')
+
+
+def test_dns_base_bootstrap_uses_historical_string_group_labels() -> None:
+    import numpy as np
+
+    # Одинаковая длина всех эталонов даёт F1 = доле совпадений, если
+    # неправильный ответ непустой. При 25 карточках «10» стоит перед «2».
+    left = [row(f'{i:02}', '27' if i < 16 else '24') for i in range(25)]
+    right = [row(f'{i:02}', '24' if i < 16 else '27') for i in range(25)]
+    group_labels = np.array([str(i) for i in range(25)])
+    _, group_ids = np.unique(group_labels, return_inverse=True)
+    draws = np.random.default_rng(0).integers(0, 25, (4000, 25))
+    signed = np.where(np.arange(25) < 16, 1, -1)
+    weights = np.array([np.bincount(draw, minlength=25) for draw in draws])
+    expected = np.percentile(weights[:, group_ids] @ signed / 25, [2.5, 97.5])
+    result = paired_bootstrap(left, right, dns_base=True)
+    assert np.allclose(result['ci95'], expected)
