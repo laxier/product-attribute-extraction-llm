@@ -93,3 +93,18 @@ def test_dns_base_bootstrap_uses_historical_string_group_labels() -> None:
     expected = np.percentile(weights[:, group_ids] @ signed / 25, [2.5, 97.5])
     result = paired_bootstrap(left, right, dns_base=True)
     assert np.allclose(result['ci95'], expected)
+
+
+def test_adapter_bootstrap_follows_manifest_order() -> None:
+    left = [row(f'{i:02}', '27' if i < 16 else '24') for i in range(25)]
+    right = [row(f'{i:02}', '24' if i < 16 else '27') for i in range(25)]
+    order = [left[i]['id'] for i in sorted(range(len(left)), key=str)]
+    expected = paired_bootstrap(left, right, dns_base=True)
+    assert paired_bootstrap(left[::-1], right, card_order=order) == expected
+    for invalid in [order[:-1], order[:-1] + [order[0]]]:
+        try:
+            paired_bootstrap(left, right, card_order=invalid)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Неполный или некорректный манифест принят')

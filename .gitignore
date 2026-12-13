@@ -74,3 +74,4 @@ outputs/
 !/06_main_run/results/yandex5_lite_real_val.csv
 !/06_main_run/results/real_val_summary.csv
 !/07_lora/results/gemma4_e4b.json
+!/07_lora/results/phi4_mini.json

@@ -10,7 +10,7 @@ from metrics import Record, counts, load_rows, score
 
 
 def paired_bootstrap(left: list[Record], right: list[Record], *,
-                     dns_base: bool = False) -> dict[str, Any]:
+                     dns_base: bool = False, card_order: list[str] | None = None) -> dict[str, Any]:
     if not left or not right:
         raise ValueError('Нужны непустые результаты')
     left = sorted(left, key=lambda r: r['id'])
@@ -22,7 +22,15 @@ def paired_bootstrap(left: list[Record], right: list[Record], *,
         raise ValueError('Эталоны сравниваемых запусков различаются')
     arrays = [np.asarray([np.sum(counts(row), axis=0) for row in rows])
               for rows in (left, right)]
-    if dns_base:
+    if card_order is not None:
+        if dns_base:
+            raise ValueError('Укажите один порядок карточек для bootstrap')
+        positions = {row['id']: index for index, row in enumerate(left)}
+        if len(card_order) != len(left) or set(card_order) != positions.keys():
+            raise ValueError('Состав сравнения отличается от манифеста')
+        order = [positions[key] for key in card_order]
+        arrays = [array[order] for array in arrays]
+    elif dns_base:
         # В расчёте для таблиц 22–23 номера карточек считались строковыми
         # метками групп: 0, 1, 10, 100, ..., 2. Сохраняем этот порядок.
         order = sorted(range(len(left)), key=str)
@@ -50,15 +58,22 @@ def main() -> None:
     parser.add_argument('right', type=Path, nargs='?')
     parser.add_argument('--out', type=Path, required=True,
                         help='Путь локальной агрегированной сводки')
-    parser.add_argument('--dns-base', action='store_true',
+    order = parser.add_mutually_exclusive_group()
+    order.add_argument('--dns-base', action='store_true',
                         help='Порядок bootstrap исходного сравнения H1/H2 на DNS')
+    order.add_argument('--real-val-manifest', type=Path,
+                       help='Манифест с порядком real_val для сравнения адаптера по H3')
     args = parser.parse_args()
+    if args.real_val_manifest and not args.right:
+        parser.error('--real-val-manifest используется при сравнении двух запусков')
     left = load_rows(args.left)
     result = {'normalized': score(left), 'strict': score(left, False)}
     if args.right:
         right = load_rows(args.right)
         result['right_normalized'] = score(right)
-        result['comparison'] = paired_bootstrap(left, right, dns_base=args.dns_base)
+        ids = (json.loads(args.real_val_manifest.read_text(encoding='utf-8'))['real_val']
+               if args.real_val_manifest else None)
+        result['comparison'] = paired_bootstrap(left, right, dns_base=args.dns_base, card_order=ids)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2,
                                    allow_nan=False) + '\n', encoding='utf-8')

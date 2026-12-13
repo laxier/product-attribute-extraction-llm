@@ -1,0 +1,54 @@
+{
+  "model": "phi4_mini",
+  "training": {
+    "train_runtime": 682,
+    "examples": 1200,
+    "epochs": 2,
+    "learning_rate": 0.0002,
+    "trainable_parameters": 23068672,
+    "peak_memory_gb": 14.8,
+    "steps": 150,
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05
+  },
+  "real_val": {
+    "free": {
+      "n": 158,
+      "micro_f1": 0.9534883720930233,
+      "false_on_null": 0.0265625,
+      "invalid_rate": 0.0,
+      "seconds_mean": 5.62,
+      "seconds_p95": 6.01,
+      "tokens_mean": 57.2,
+      "tokens_in_mean": 419.1,
+      "peak_allocated_gb": 3.4
+    },
+    "schema": {
+      "n": 158,
+      "micro_f1": 0.9534883720930233,
+      "false_on_null": 0.0265625,
+      "invalid_rate": 0.0,
+      "seconds_mean": 5.68,
+      "seconds_p95": 6.1,
+      "tokens_mean": 57.2,
+      "tokens_in_mean": 419.1,
+      "peak_allocated_gb": 3.4
+    }
+  },
+  "comparison": {
+    "split": "real_val",
+    "base_mode": "few-shot",
+    "adapter_mode": "zero-shot",
+    "format": "free",
+    "base_micro_f1": 0.8344226579520697,
+    "adapter_micro_f1": 0.9534883720930233,
+    "delta_micro_f1": 0.11906571414095357,
+    "ci95": [
+      0.09696160188462703,
+      0.1423531178037165
+    ],
+    "bootstrap_repeats": 4000,
+    "bootstrap_seed": 0
+  }
+}
