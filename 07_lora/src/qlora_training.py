@@ -3,14 +3,30 @@ import json
 from argparse import Namespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
-from run_model import MODELS, load_model
 from typing import Any
 
 from prompts import ATTRS, make_prompt
+from run_model import MODELS, load_model
 
 
-def training_examples(data_dir: Path, tokenizer: Any) -> list[dict[str, list[int]]]:
+# Базовые режимы, зафиксированные на DNS real_val (таблица 32 ВКР).
+BASELINE_MODES = {
+    "gemma4_e4b": ("few-shot", "schema"),
+    "phi4_mini": ("few-shot", "free"),
+    "qwen35_9b": ("few-shot", "free"),
+    "llama31_8b": ("few-shot", "free"),
+    "ministral3_8b": ("zero-shot", "schema"),
+    "gigachat31_10b": ("few-shot", "schema"),
+    "tlite21_8b": ("few-shot", "free"),
+    "yandex5_lite_8b": ("few-shot", "free"),
+}
+
+
+def training_length(model_key: str) -> int:
+    return 2048 if model_key in {"ministral3_8b", "gigachat31_10b"} else 1024
+
+
+def training_examples(data_dir: Path, tokenizer: Any, max_length: int = 1024) -> list[dict[str, list[int]]]:
     examples = []
     for name in ("train", "train_names"):
         path = data_dir / f"{name}.jsonl"
@@ -25,8 +41,9 @@ def training_examples(data_dir: Path, tokenizer: Any) -> list[dict[str, list[int
                 answer = json.dumps({key: row["gold"][key] for key in ATTRS}, ensure_ascii=False)
                 prefix = tokenizer(text, add_special_tokens=False)["input_ids"]
                 target = tokenizer(answer + tokenizer.eos_token, add_special_tokens=False)["input_ids"]
-                if len(prefix) + len(target) > 1024:
-                    raise ValueError(f"{path}:{number}: пример длиннее 1024 токенов")
+                if len(prefix) >= max_length or not target:
+                    raise ValueError(f"{path}:{number}: в пределах {max_length} токенов нет ответа")
+                target = target[:max_length - len(prefix)]
                 examples.append({"input_ids": prefix + target, "labels": [-100] * len(prefix) + target})
     if not examples:
         raise ValueError("Пустая обучающая выборка")
@@ -52,15 +69,16 @@ def train_qlora(model_id: str, data_dir: Path, output_dir: Path) -> Path:
             task_type="CAUSAL_LM", r=16, lora_alpha=32, lora_dropout=0.05, target_modules="all-linear"
         ))
         model.peft_config["default"].base_model_name_or_path = MODELS[key]
-        return _fit(torch, tokenizer, model, data_dir, output_dir)
+        return _fit(torch, tokenizer, model, data_dir, output_dir, training_length(key))
 
 
-def _fit(torch: Any, tokenizer: Any, model: Any, data_dir: Path, output_dir: Path) -> Path:
+def _fit(torch: Any, tokenizer: Any, model: Any, data_dir: Path, output_dir: Path,
+         max_length: int) -> Path:
     from transformers import DataCollatorForSeq2Seq, Trainer, TrainingArguments
 
     tokenizer.pad_token = tokenizer.pad_token or tokenizer.eos_token
     tokenizer.padding_side = "right"
-    examples = training_examples(data_dir, tokenizer)
+    examples = training_examples(data_dir, tokenizer, max_length)
     args = TrainingArguments(
         output_dir=str(output_dir), learning_rate=2e-4, num_train_epochs=2,
         per_device_train_batch_size=4, gradient_accumulation_steps=4, seed=0,
@@ -80,7 +98,7 @@ def _fit(torch: Any, tokenizer: Any, model: Any, data_dir: Path, output_dir: Pat
         "peak_memory_gb": peak_memory_gb,
         "trainable_parameters": sum(p.numel() for p in model.parameters() if p.requires_grad),
         "learning_rate": args.learning_rate, "epochs": args.num_train_epochs,
-        "steps": trainer.state.global_step,
+        "steps": trainer.state.global_step, "max_length": max_length,
     })
     trainer.save_state()
     return output_dir
