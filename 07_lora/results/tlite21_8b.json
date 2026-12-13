@@ -1,0 +1,55 @@
+{
+  "model": "tlite21_8b",
+  "training": {
+    "train_runtime": 996,
+    "examples": 1200,
+    "epochs": 2,
+    "learning_rate": 0.0002,
+    "trainable_parameters": 43646976,
+    "peak_memory_gb": 16.2,
+    "steps": 150,
+    "max_length": 1024,
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05
+  },
+  "real_val": {
+    "free": {
+      "n": 158,
+      "micro_f1": 0.9714889123548046,
+      "false_on_null": 0.0296875,
+      "invalid_rate": 0.0,
+      "seconds_mean": 8.78,
+      "seconds_p95": 10.18,
+      "tokens_mean": 58.9,
+      "tokens_in_mean": 407.4,
+      "peak_allocated_gb": 11.0
+    },
+    "schema": {
+      "n": 158,
+      "micro_f1": 0.9714889123548046,
+      "false_on_null": 0.0296875,
+      "invalid_rate": 0.0,
+      "seconds_mean": 8.86,
+      "seconds_p95": 10.29,
+      "tokens_mean": 58.9,
+      "tokens_in_mean": 407.4,
+      "peak_allocated_gb": 11.0
+    }
+  },
+  "comparison": {
+    "split": "real_val",
+    "base_mode": "few-shot",
+    "adapter_mode": "zero-shot",
+    "format": "free",
+    "base_micro_f1": 0.8951456310679612,
+    "adapter_micro_f1": 0.9714889123548046,
+    "delta_micro_f1": 0.07634328128684342,
+    "ci95": [
+      0.054686888284755694,
+      0.1005668980594952
+    ],
+    "bootstrap_repeats": 4000,
+    "bootstrap_seed": 0
+  }
+}
