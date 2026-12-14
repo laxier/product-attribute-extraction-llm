@@ -83,3 +83,5 @@ outputs/
 !/07_lora/results/yandex5_lite_8b.json
 !/08_real_test_run/results/excluded_ids.json
 !/08_real_test_run/results/gemma4_e4b.json
+!/09_transfer/results/sample_manifest.json
+!/09_transfer/results/gemma4_e4b.json
