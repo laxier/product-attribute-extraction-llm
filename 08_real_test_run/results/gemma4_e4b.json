@@ -1,0 +1,54 @@
+{
+  "model": "gemma4_e4b",
+  "base_model": "google/gemma-4-E4B-it",
+  "split": "real_test",
+  "mode": "few-shot",
+  "format": "schema",
+  "k_shot": 5,
+  "n_original": 236,
+  "n_excluded": 14,
+  "generation": {
+    "max_new_tokens": 200,
+    "do_sample": false,
+    "quantization": "nf4",
+    "compute_dtype": "float16"
+  },
+  "metrics": {
+    "n": 222,
+    "strict_micro_f1": 0.9462950373895309,
+    "micro_f1": 0.9585316111488783,
+    "micro_f1_ci95": [
+      0.9472938192069466,
+      0.9693176623346689
+    ],
+    "macro_f1": 0.9426767455406656,
+    "exact": 0.7747747747747747,
+    "false_on_null": 0.0650887573964497,
+    "false_on_null_ci95": [
+      0.048869888134971576,
+      0.0816103525418499
+    ],
+    "false_on_null_count": 55,
+    "gold_null_count": 845,
+    "invalid_rate": 0.0,
+    "invalid_rate_ci95": [
+      0.0,
+      0.0
+    ],
+    "invalid_count": 0,
+    "bootstrap_repeats": 4000,
+    "bootstrap_seed": 0,
+    "thresholds_met": true
+  },
+  "inference": {
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "transformers": "5.20.0",
+    "bitsandbytes": "0.50.2",
+    "xgrammar": "0.2.8",
+    "seconds_mean": 10.230270270270271,
+    "seconds_p95": 11.3055,
+    "tokens_mean": 62.828828828828826,
+    "tokens_in_mean": 2062.7162162162163,
+    "peak_allocated_gb": 10.0
+  }
+}
