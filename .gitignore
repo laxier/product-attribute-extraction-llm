@@ -89,3 +89,4 @@ outputs/
 !/09_transfer/results/ministral3_8b.json
 !/09_transfer/results/qwen35_9b.json
 !/09_transfer/results/llama31_8b.json
+!/09_transfer/results/tlite21_8b.json
