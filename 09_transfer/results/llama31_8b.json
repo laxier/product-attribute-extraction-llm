@@ -1,0 +1,63 @@
+{
+  "model": "llama31_8b",
+  "split": "mvideo_final_150",
+  "n": 150,
+  "format": "free",
+  "base": {
+    "mode": "few-shot",
+    "strict_micro_f1": 0.9174174174174174,
+    "micro_f1": 0.9219219219219219,
+    "micro_f1_ci95": [
+      0.8991258782463591,
+      0.9411785774481712
+    ],
+    "macro_f1": 0.8970637255618669,
+    "exact": 0.58,
+    "false_on_null": 0.16136919315403422,
+    "false_on_null_ci95": [
+      0.12560386473429952,
+      0.1994951069296456
+    ],
+    "false_on_null_count": 66,
+    "gold_null_count": 409,
+    "invalid_rate": 0.02,
+    "invalid_count": 3,
+    "seconds_mean": 4.9004666666666665,
+    "seconds_p95": 5.1209999999999996,
+    "tokens_mean": 64.24666666666667,
+    "tokens_in_mean": 2386.2533333333336
+  },
+  "adapter": {
+    "mode": "zero-shot",
+    "strict_micro_f1": 0.9518796992481203,
+    "micro_f1": 0.9548872180451128,
+    "micro_f1_ci95": [
+      0.9409090036977604,
+      0.9665007089613363
+    ],
+    "macro_f1": 0.9384140648936208,
+    "exact": 0.6866666666666666,
+    "false_on_null": 0.11735941320293398,
+    "false_on_null_ci95": [
+      0.09022556390977443,
+      0.14719655818587218
+    ],
+    "false_on_null_count": 48,
+    "gold_null_count": 409,
+    "invalid_rate": 0.0,
+    "invalid_count": 0,
+    "seconds_mean": 7.45059,
+    "seconds_p95": 7.932185,
+    "tokens_mean": 60.82,
+    "tokens_in_mean": 602.2533333333333
+  },
+  "comparison": {
+    "delta_micro_f1": 0.03296529612319088,
+    "ci95": [
+      0.016692182577822647,
+      0.051439253089482634
+    ],
+    "bootstrap_repeats": 4000,
+    "bootstrap_seed": 0
+  }
+}
