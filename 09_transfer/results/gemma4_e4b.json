@@ -1,0 +1,63 @@
+{
+  "model": "gemma4_e4b",
+  "split": "mvideo_final_150",
+  "n": 150,
+  "format": "schema",
+  "base": {
+    "mode": "few-shot",
+    "strict_micro_f1": 0.9483146067415731,
+    "micro_f1": 0.952808988764045,
+    "micro_f1_ci95": [
+      0.9416282642089093,
+      0.9638567805054805
+    ],
+    "macro_f1": 0.9291072671114616,
+    "exact": 0.6333333333333333,
+    "false_on_null": 0.13691931540342298,
+    "false_on_null_ci95": [
+      0.10576867816091953,
+      0.1683673469387755
+    ],
+    "false_on_null_count": 56,
+    "gold_null_count": 409,
+    "invalid_rate": 0.0,
+    "invalid_count": 0,
+    "seconds_mean": 11.055466666666666,
+    "seconds_p95": 11.9765,
+    "tokens_mean": 67.04666666666667,
+    "tokens_in_mean": 2172.0866666666666
+  },
+  "adapter": {
+    "mode": "zero-shot",
+    "strict_micro_f1": 0.9510173323285607,
+    "micro_f1": 0.9540316503391107,
+    "micro_f1_ci95": [
+      0.9413556740289414,
+      0.9656181965899162
+    ],
+    "macro_f1": 0.9343327196316304,
+    "exact": 0.6666666666666666,
+    "false_on_null": 0.1198044009779951,
+    "false_on_null_ci95": [
+      0.09112164813603663,
+      0.1507596770983631
+    ],
+    "false_on_null_count": 49,
+    "gold_null_count": 409,
+    "invalid_rate": 0.0,
+    "invalid_count": 0,
+    "seconds_mean": 16.877271333333333,
+    "seconds_p95": 21.861935,
+    "tokens_mean": 66.77333333333333,
+    "tokens_in_mean": 553.0866666666667
+  },
+  "comparison": {
+    "delta_micro_f1": 0.0012226615750657865,
+    "ci95": [
+      -0.0076644035988297715,
+      0.00977828999119642
+    ],
+    "bootstrap_repeats": 4000,
+    "bootstrap_seed": 0
+  }
+}
