@@ -86,3 +86,4 @@ outputs/
 !/09_transfer/results/sample_manifest.json
 !/09_transfer/results/gemma4_e4b.json
 !/09_transfer/results/yandex5_lite_8b.json
+!/09_transfer/results/ministral3_8b.json
